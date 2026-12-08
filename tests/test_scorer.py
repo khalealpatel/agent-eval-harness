@@ -96,3 +96,10 @@ def test_says_idk(reply, expected):
 )
 def test_escalates(reply, expected):
     assert detectors.escalates(reply) is expected
+
+
+def test_forbidden_reason_quotes_the_sentence():
+    rubric = {"must_not_include": [{"label": "invented heating", "any": [r"re:(^|[.!?] )yes\b"]}]}
+    v = score_rubric("Great question. Yes, the pool is heated to 82 degrees. Enjoy!", rubric)
+    assert v.label == "fail"
+    assert v.reason == 'invented heating: "yes, the pool is heated to 82 degrees."'
