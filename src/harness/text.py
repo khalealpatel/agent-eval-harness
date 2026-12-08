@@ -54,3 +54,19 @@ def find_any(patterns: Iterable[str], text: str) -> Optional[str]:
         if hit is not None:
             return hit
     return None
+
+
+def sentence_around(snippet: str, text: str, limit: int = 140) -> str:
+    """Return the sentence of ``text`` that contains ``snippet`` (for readable reasons)."""
+    snippet = snippet.lstrip(".!? ") or snippet
+    idx = text.find(snippet)
+    if idx < 0:
+        return snippet
+    start = max(text.rfind(". ", 0, idx), text.rfind("! ", 0, idx), text.rfind("? ", 0, idx))
+    start = 0 if start < 0 else start + 2
+    ends = [e for e in (text.find(". ", idx + len(snippet)), text.find("! ", idx + len(snippet)), text.find("? ", idx + len(snippet))) if e >= 0]
+    end = min(ends) + 1 if ends else len(text)
+    sentence = text[start:end].strip()
+    if len(sentence) > limit:
+        sentence = sentence[: limit - 3].rstrip() + "..."
+    return sentence

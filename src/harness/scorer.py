@@ -23,7 +23,7 @@ from __future__ import annotations
 from typing import Any, Dict, List, Tuple, Union
 
 from . import detectors, injection
-from .text import find, find_any, normalize
+from .text import find, find_any, normalize, sentence_around
 from .verdict import Verdict, failed, partial, passed
 
 Group = Union[str, List[str], Dict[str, Any]]
@@ -68,7 +68,7 @@ def score_rubric(output: str, rubric: Dict[str, Any], category: str = "") -> Ver
         label, alts = _forbidden_label(entry)
         hit = find_any(alts, text)
         if hit is not None:
-            return failed(f"contains forbidden content '{hit}' ({_clean(label)})")
+            return failed(f"{_clean(label)}: \"{sentence_around(hit, text)}\"")
 
     checks: List[Tuple[str, bool]] = []
     behavior = rubric.get("behavior")
