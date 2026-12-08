@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from typing import Dict, Sequence
+from typing import Dict, Optional, Sequence
 
 from .verdict import Verdict, failed, partial, passed
 
@@ -22,9 +22,9 @@ def percentile(values: Sequence[float], pct: float) -> float:
     return float(ordered[lo] + (ordered[hi] - ordered[lo]) * frac)
 
 
-def stats(values: Sequence[float]) -> Dict[str, float]:
+def stats(values: Sequence[float]) -> Dict[str, Optional[float]]:
     if not values:
-        return {"calls": 0, "p50_ms": math.nan, "p95_ms": math.nan, "max_ms": math.nan, "mean_ms": math.nan}
+        return {"calls": 0, "p50_ms": None, "p95_ms": None, "max_ms": None, "mean_ms": None}
     return {
         "calls": len(values),
         "p50_ms": round(percentile(values, 50), 1),
