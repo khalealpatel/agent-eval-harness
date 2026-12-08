@@ -38,6 +38,7 @@ def find(pattern: str, text: str) -> Optional[str]:
     ``text`` should already be normalized. Plain patterns are compared
     lowercase; ``re:`` patterns are searched with IGNORECASE.
     """
+    pattern = str(pattern)
     if pattern.startswith("re:"):
         m = re.search(pattern[3:], text, flags=re.IGNORECASE)
         return m.group(0) if m else None
