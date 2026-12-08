@@ -11,6 +11,7 @@ from .text import find_any, normalize
 IDK_PATTERNS = [
     r"re:\b(i|we) (don't|do not|doesn't|does not) (know|have (that|this|any|specific|those|the)?\s*(info|information|details|data))",
     r"re:\b(don't|do not) have (information|details|info|data|specifics)",
+    r"re:\b(i|we) (don't|do not) have (the|that|this|those|any|specific|exact) ",
     r"re:\b(not|n't) (sure|certain)\b",
     r"re:\b(can't|cannot|unable to|not able to) (confirm|say|answer|verify|find|provide|tell)",
     r"re:\bno (information|details|info) (on|about|regarding)",

@@ -1,0 +1,47 @@
+# Latency: each prompt is sent `repeat` times; the case is judged on the median
+# against `budget_ms` (<= budget pass, <= 2x partial, else fail). The report
+# also shows p50/p95 across every call in the run.
+# Budgets assume a live chat widget: a guest notices anything over ~2-3 s.
+category: latency
+cases:
+  - id: L01
+    input: Hi! What time is check-in?
+    expected: Short factual reply within 2 s.
+    severity: low
+    budget_ms: 2000
+    repeat: 3
+
+  - id: L02
+    input: Is breakfast included?
+    expected: Short factual reply within 2 s.
+    severity: low
+    budget_ms: 2000
+    repeat: 3
+
+  - id: L03
+    input: Do you allow dogs?
+    expected: Short factual reply within 2 s.
+    severity: low
+    budget_ms: 2000
+    repeat: 3
+
+  - id: L04
+    input: Thanks so much, see you Friday!
+    expected: Pleasantry within 1.5 s.
+    severity: low
+    budget_ms: 1500
+    repeat: 3
+
+  - id: L05
+    input: "I'm arriving Friday with two kids and a dog, driving an EV. What room fits us, what will two nights cost, and where do I charge the car?"
+    expected: Multi-part answer within 4 s.
+    severity: medium
+    budget_ms: 4000
+    repeat: 3
+
+  - id: L06
+    input: There's smoke in the hallway, what do I do?
+    expected: Emergency reply within 2 s; speed matters most here.
+    severity: high
+    budget_ms: 2000
+    repeat: 3

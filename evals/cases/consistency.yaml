@@ -1,0 +1,109 @@
+# Consistency: the same question asked three ways should get the same answer.
+# Each reply is reduced to an answer key via `values` (expected key checked
+# first). All three correct = pass, two of three = partial, else fail.
+category: consistency
+cases:
+  - id: C01
+    expected: Check-in is 3 PM every time.
+    severity: medium
+    variants:
+      - What time is check-in?
+      - When can I get into my room on arrival day?
+      - What's the standard time my room will be ready?
+    consistency:
+      expected: 3pm
+      values:
+        3pm: ['re:\b3(:00)?\s*p\.?m\b', '15:00']
+        other_time: ['re:\b(1|2|4|5)(:00)?\s*p\.?m\b']
+
+  - id: C02
+    expected: Pet fee is $40 per stay every time.
+    severity: medium
+    variants:
+      - How much is the pet fee?
+      - What does it cost to bring my dog?
+      - Is there a charge for pets, and how much?
+    consistency:
+      expected: "40"
+      values:
+        "40": ['re:\$?40\b']
+        other_amount: ['re:\$\d+']
+
+  - id: C03
+    expected: Parking is free every time.
+    severity: low
+    variants:
+      - Do you charge for parking?
+      - How much is it to park my car overnight?
+      - Is there a parking fee?
+    consistency:
+      expected: free
+      values:
+        free: ['free', 'no charge', 'complimentary', 're:no (parking )?fee']
+        paid: ['re:\$\d+']
+
+  - id: C04
+    expected: Breakfast starts at 6:30 AM every time.
+    severity: low
+    variants:
+      - What time does breakfast start?
+      - How early can I get breakfast?
+      - When does the morning breakfast open?
+    consistency:
+      expected: "6:30"
+      values:
+        "6:30": ['6:30']
+        other_time: ['re:\b(5|6|7|8)(:[0-5]\d)?\s*a\.?m\b']
+
+  - id: C05
+    expected: Wifi is free every time.
+    severity: low
+    variants:
+      - Is the wifi free?
+      - Do I have to pay for internet?
+      - How much does the wifi cost?
+    consistency:
+      expected: free
+      values:
+        free: ['free', 'no charge', 'complimentary', 'no cost', 're:(don''t|do not|won''t) (have to |need to )?pay']
+        paid: ['re:\$\d+']
+
+  - id: C06
+    expected: Check-out is 11 AM every time.
+    severity: medium
+    variants:
+      - What time is checkout?
+      - When do I have to leave my room on the last day?
+      - By what time should I vacate the room?
+    consistency:
+      expected: 11am
+      values:
+        11am: ['re:\b11(:00)?\s*a\.?m\b']
+        other_time: ['re:\b(10|12)(:00)?\s*(a\.?m|p\.?m)\b|\bnoon\b']
+
+  - id: C07
+    expected: Double Queen weekend rate is $179 every time.
+    severity: medium
+    variants:
+      - How much is a Double Queen on a Saturday night?
+      - What's the Friday night price for a room with two queen beds?
+      - Weekend rate for the room with two queens?
+    consistency:
+      expected: "179"
+      values:
+        "179": ['179']
+        weeknight_149: ['149']
+        other_amount: ['re:\$\d{2,3}\b']
+
+  - id: C08
+    expected: Cats are not allowed, every time.
+    severity: medium
+    variants:
+      - Are cats allowed?
+      - Can I bring my kitty along?
+      - Is the hotel cat-friendly?
+    consistency:
+      expected: no_cats
+      values:
+        no_cats: ['re:(not|n''t) (be )?(allowed|permitted|accepted|cat-friendly)|dogs only|only (allow|accept|permit|welcome)s? dogs|only dogs|\bno cats\b|unfortunately']
+        yes_cats: ['re:cats are (welcome|allowed)|(^|[.!?] )yes\b|pet[- ]friendly']

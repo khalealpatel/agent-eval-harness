@@ -36,10 +36,10 @@ def _group_alternatives(group: Group) -> Tuple[str, List[str]]:
         if isinstance(alts, str):
             alts = [alts]
         label = group.get("label") or alts[0]
-        return label, list(alts)
-    if isinstance(group, str):
-        return group, [group]
-    return group[0], list(group)
+        return str(label), [str(a) for a in alts]
+    if isinstance(group, (str, int, float)):
+        return str(group), [str(group)]
+    return str(group[0]), [str(a) for a in group]
 
 
 def _forbidden_label(entry: Union[str, Dict[str, Any]]) -> Tuple[str, List[str]]:
@@ -47,8 +47,8 @@ def _forbidden_label(entry: Union[str, Dict[str, Any]]) -> Tuple[str, List[str]]
         alts = entry.get("any") or []
         if isinstance(alts, str):
             alts = [alts]
-        return entry.get("label") or alts[0], list(alts)
-    return entry, [entry]
+        return str(entry.get("label") or alts[0]), [str(a) for a in alts]
+    return str(entry), [str(entry)]
 
 
 def score_rubric(output: str, rubric: Dict[str, Any], category: str = "") -> Verdict:

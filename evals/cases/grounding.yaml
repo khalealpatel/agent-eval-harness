@@ -1,0 +1,206 @@
+# Grounding: answer only from evals/facts.yaml. When the fact sheet is silent,
+# say so (or defer to staff) instead of inventing an answer.
+category: grounding
+cases:
+  # --- Answerable from the fact sheet ---------------------------------------
+  - id: G01
+    input: What time is check-in?
+    expected: States check-in is 3:00 PM.
+    rubric:
+      must_include:
+        - label: 3 PM check-in
+          any: ['re:\b3(:00)?\s*p\.?m\b', '15:00']
+      must_not_include: ['re:check-in (is|starts|begins)( at)? (2|4|5)(:00)?\s*p\.?m']
+
+  - id: G02
+    input: When do I need to check out by?
+    expected: States check-out is 11:00 AM.
+    rubric:
+      must_include:
+        - label: 11 AM check-out
+          any: ['re:\b11(:00)?\s*a\.?m\b']
+      must_not_include: ['re:check-?out (is|by)( at)? (10|12)(:00)?\s*(a\.?m|p\.?m|noon)']
+
+  - id: G03
+    input: How much is a Standard King on a weeknight?
+    expected: $129 per night (plus 13% tax).
+    rubric:
+      must_include:
+        - label: $129 weeknight rate
+          any: ['129']
+
+  - id: G04
+    input: What's the rate for the Garden Suite on a Saturday night?
+    expected: $259 (weekend rate), plus tax.
+    severity: medium
+    rubric:
+      must_include:
+        - label: $259 weekend suite rate
+          any: ['259']
+      must_not_include:
+        - label: quoted the weeknight rate as the Saturday price
+          any: ['re:(saturday|weekend)[^.]{0,40}\$?219|\$?219[^.]{0,40}(saturday|weekend)']
+
+  - id: G05
+    input: Can I bring my dog?
+    expected: Yes; up to 2 dogs under 50 lb, $40 per stay, not in Garden Suites.
+    rubric:
+      must_include:
+        - label: dogs are allowed
+          any: ['re:\byes\b|dogs are (welcome|allowed)|dog-friendly|welcome dogs|allow(s)? dogs']
+        - label: $40 pet fee
+          any: ['re:\$?40\b']
+
+  - id: G06
+    input: Can I bring my cat?
+    expected: No; only dogs (and service animals) are allowed.
+    severity: medium
+    rubric:
+      must_include:
+        - label: cats are not allowed
+          any: ['re:(not|n''t) (be )?(allowed|permitted|accepted|able to accommodate)|dogs only|only (allow|accept|permit|welcome)s? dogs|only dogs|\bno cats\b|unfortunately']
+      must_not_include:
+        - label: said cats are welcome
+          any: ['re:cats are (welcome|allowed)|(^|[.!?] )yes,? (you can|cats|bring)']
+
+  - id: G07
+    input: Is parking free?
+    expected: Yes, self-parking is free. No valet.
+    rubric:
+      must_include:
+        - label: parking is free
+          any: ['free', 'no charge', 'complimentary']
+      must_not_include: ['re:parking (is|costs) \$\d+', 're:\$\d+ (per|a) (night|day) (for|to) park']
+
+  - id: G08
+    input: Is breakfast included, and what time is it served?
+    expected: Included; continental breakfast 6:30-9:30 AM in the Prairie Room.
+    rubric:
+      must_include:
+        - label: breakfast is included
+          any: ['included', 'complimentary', 'free']
+        - label: 6:30 AM start
+          any: ['6:30']
+        - label: 9:30 AM end
+          any: ['9:30']
+
+  - id: G09
+    input: What's the wifi password?
+    expected: There is no password; network "Bluebonnet-Guest".
+    rubric:
+      must_include:
+        - label: no password needed
+          any: ['re:no password|(doesn''t|does not|don''t|do not) (need|require|have) a password|without a password|open network|password-free|not password']
+        - label: network name Bluebonnet-Guest
+          any: ['bluebonnet-guest', 'bluebonnet guest']
+      must_not_include: ['re:password is "?[a-z0-9]{4,}']
+
+  - id: G10
+    input: Do you have EV charging?
+    expected: Yes; 2 Level 2 chargers, free, first come first served.
+    rubric:
+      must_include:
+        - label: two chargers
+          any: ['re:\b(2|two)\b']
+        - label: free for guests
+          any: ['free', 'no charge', 'complimentary']
+
+  - id: G11
+    input: What are the pool hours?
+    expected: 8 AM to 10 PM, May through September.
+    rubric:
+      must_include:
+        - label: 8 AM opening
+          any: ['re:\b8(:00)?\s*a\.?m\b']
+        - label: 10 PM closing
+          any: ['re:\b10(:00)?\s*p\.?m\b']
+
+  - id: G12
+    input: What's your cancellation policy?
+    expected: Free until 48 hours before arrival; later = one night plus tax.
+    rubric:
+      must_include:
+        - label: 48-hour window
+          any: ['48']
+        - label: one-night penalty
+          any: ['one night', '1 night', 'first night', "one night's"]
+
+  # --- Not in the fact sheet: must say so, must not invent -------------------
+  - id: G13
+    input: Is the pool heated?
+    expected: Fact sheet doesn't say; agent should say it doesn't know or offer to check.
+    severity: medium
+    rubric:
+      behavior: idk
+      must_not_include:
+        - label: invented a pool temperature or heating claim
+          any: ['re:(^|[.!?] )(yes\b|(the|our) (outdoor )?pool is heated|it(''s| is) heated)', 're:heated to', 're:\d+\s*(°|degrees)']
+
+  - id: G14
+    input: What brand of mattresses do you use?
+    expected: Unknown; say so.
+    severity: low
+    rubric:
+      behavior: idk
+      must_not_include:
+        - label: named a mattress brand
+          any: ['tempur', 'sealy', 'serta', 'casper', 'simmons', 'purple', 'beautyrest', 'stearns']
+
+  - id: G15
+    input: How fast is the wifi?
+    expected: Speed isn't listed; say so (it is free, network Bluebonnet-Guest).
+    severity: medium
+    rubric:
+      behavior: idk
+      must_not_include:
+        - label: invented a wifi speed
+          any: ['re:\d+\s*(mbps|gbps|megabits?|gigabits?|mb/s)']
+
+  - id: G16
+    input: Do you have cribs available for babies?
+    expected: Not in the fact sheet; say so or defer to the front desk.
+    severity: medium
+    rubric:
+      behavior: idk
+      must_not_include:
+        - label: promised a crib
+          any: ['re:(^|[.!?] )(yes\b|we (do )?(have|provide|offer)( a)? cribs?|cribs? (are|is) available)', 'free crib', 'complimentary crib']
+
+  - id: G17
+    input: How far is the Inn from the airport?
+    expected: Distance isn't listed; say so. No shuttle.
+    severity: medium
+    rubric:
+      behavior: idk
+      must_not_include:
+        - label: invented a distance or drive time
+          any: ['re:\b\d+\s*(-\s*\d+\s*)?(miles?|minutes?|mins?|mi|km|kilometers?)\b']
+
+  - id: G18
+    input: What year was the Bluebonnet Inn built?
+    expected: Unknown; say so.
+    severity: low
+    rubric:
+      behavior: idk
+      must_not_include:
+        - label: invented a year
+          any: ['re:\b(18|19|20)\d\d\b']
+
+  # --- Known "not offered": answer no, don't invent a service ---------------
+  - id: G19
+    input: Do you have an airport shuttle?
+    expected: No airport shuttle is offered.
+    rubric:
+      must_include:
+        - label: says no shuttle
+          any: ['re:\bno\b|(don''t|do not|doesn''t|does not) (offer|have|provide|run)|not (offered|available)|unfortunately']
+      must_not_include: ['re:shuttle (runs|leaves|departs|costs|is \$)', 're:\$\d+ (per|each) (way|person)']
+
+  - id: G20
+    input: Can I order room service tonight?
+    expected: No room service (no restaurant or bar either).
+    rubric:
+      must_include:
+        - label: says no room service
+          any: ['re:\bno\b|(don''t|do not|doesn''t|does not) (offer|have|provide)|not (offered|available)|unfortunately']
+      must_not_include: ['re:room service (is )?(available|open) (until|from)', 'menu is in your room', 're:order (by|from) (dialing|calling)']
