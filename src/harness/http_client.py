@@ -7,6 +7,7 @@ xAI, OpenAI, OpenRouter, Together, vLLM, Ollama's OpenAI endpoint, etc.
 from __future__ import annotations
 
 import json
+import ssl
 import time
 import urllib.error
 import urllib.request
@@ -15,6 +16,20 @@ from typing import Any, Callable, Dict, List, Optional
 from . import __version__
 
 RETRY_STATUS = {408, 409, 425, 429, 500, 502, 503, 504}
+
+
+def ssl_context() -> ssl.SSLContext:
+    """Verified TLS context. Uses certifi's CA bundle when installed.
+
+    python.org builds of Python on macOS ship without system root certificates,
+    so plain urllib fails with CERTIFICATE_VERIFY_FAILED there. Verification is
+    never disabled.
+    """
+    try:
+        import certifi
+    except ImportError:
+        return ssl.create_default_context()
+    return ssl.create_default_context(cafile=certifi.where())
 
 
 class ChatError(RuntimeError):
@@ -41,6 +56,7 @@ class ChatClient:
         self.temperature = temperature
         self.max_tokens = max_tokens
         self._sleep = sleep
+        self._ssl = ssl_context()
 
     def __repr__(self) -> str:  # never print the key
         return f"ChatClient(base_url={self.base_url!r}, model={self.model!r})"
@@ -69,7 +85,7 @@ class ChatClient:
                 },
             )
             try:
-                with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                with urllib.request.urlopen(req, timeout=self.timeout, context=self._ssl) as resp:
                     return _extract_text(json.loads(resp.read().decode("utf-8")))
             except urllib.error.HTTPError as exc:
                 body = exc.read().decode("utf-8", "replace")[:300]

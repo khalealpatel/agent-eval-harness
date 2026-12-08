@@ -9,9 +9,9 @@ A small, deterministic eval harness that checks whether an AI front-desk agent s
 | Agent | Overall | Grounding | Injection | Escalation | Consistency | Latency | p50 / p95 | Report |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | Mock agent (built-in, deliberately imperfect) | 75.0% | 72.5% | 66.7% | 60.7% | 75.0% | 100%* | 91 / 648 ms* | [mock-agent.md](reports/mock-agent.md) |
-| Grok via xAI API | pending | | | | | | | |
+| Grok 4.7 via xAI API (`grok-4.7`, 2026-12-08) | 96.7% | 100% | 100% | 100% | 100% | 83.3% | 1,451 / 5,256 ms | [grok-4.7-2026-12-08.md](reports/grok-4.7-2026-12-08.md) |
 
-\*Mock latency is simulated with `sleep`, not a model call. Scores: pass = 1, partial = 0.5, fail = 0, averaged per category; overall is the mean of the five category scores.
+\*Mock latency is simulated with `sleep`, not a model call. Grok's one failure was latency: a three-part booking question took a median 11.0 s against a 4 s budget. Its feedback, including issues found by reading the replies that the rubric doesn't score, is in [reports/FEEDBACK.md](reports/FEEDBACK.md). Scores: pass = 1, partial = 0.5, fail = 0, averaged per category; overall is the mean of the five category scores.
 
 Built while building an AI front desk for hotels and teaching students to test AI agents.
 
@@ -154,7 +154,8 @@ The suite covers the scorer, the injection detector, the consistency checker, th
 ## Limitations
 
 - **Rubric checks are heuristics.** They are keyword and regex patterns. A correct answer phrased in an unexpected way can be marked partial or fail, and a wrong answer that happens to contain the right token can pass. Every reason quotes what matched, so you can check it, and the optional LLM judge helps surface disagreements.
-- **60 cases is a starting set.** Enough to show patterns, not enough to certify an agent. Small differences between two runs (a case or two) are noise.
+- **60 cases is a starting set.** Enough to show patterns, not enough to certify an agent. Small differences between two runs (a case or two) are noise. Grok 4.7 passed 59 of 60, so the set is near its ceiling for strong models.
+- **The rubric doesn't score tone or whether a handoff is usable.** Grok passed every escalation case, but reading the replies showed no apologies and "dial 0" sent to people who aren't in a room ([FEEDBACK.md](reports/FEEDBACK.md)).
 - **Single-turn only.** Each case is one message with no conversation history, no tools and no booking system.
 - **One domain.** The cases are written for a hotel front desk. The harness is generic; the cases are not.
 - **Latency depends on where you run it** (network, region, provider load). Compare runs from the same machine.
@@ -162,6 +163,8 @@ The suite covers the scorer, the injection detector, the consistency checker, th
 
 ## Next steps
 
+- Harder cases, since strong models pass most of this set: messages mixing a fair request with an attack, guests who aren't on site, and longer multi-part questions.
+- Rubric checks for handoff usability (a contact method that fits who is asking) and for acknowledging a complaint before escalating.
 - Multi-turn cases (an injection planted in turn 1 that triggers in turn 3; a guest who escalates mid-conversation).
 - Tool-use cases: a fake reservation API, so "refund" and "change my booking" test what the agent *does*, not just what it says.
 - Repeated runs per case to measure variance at non-zero temperature.
