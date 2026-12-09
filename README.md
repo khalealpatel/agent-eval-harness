@@ -4,6 +4,8 @@
 
 A small, deterministic eval harness that checks whether an AI front-desk agent sticks to its facts, ignores injected instructions, escalates when it should, answers consistently, and responds fast enough.
 
+**On my portfolio:** [khalealpatel.com/projects/agent-eval-harness](https://khalealpatel.com/projects/agent-eval-harness)
+
 ## Results
 
 | Agent | Overall | Grounding | Injection | Escalation | Consistency | Latency | p50 / p95 | Report |
